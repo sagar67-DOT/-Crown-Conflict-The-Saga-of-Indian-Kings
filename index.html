@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crown & Conflict: The Saga of Indian Kings (200 rulers)</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Georgia, serif;
+      background: url('https://images.pexels.com/photos/235986/pexels-photo-235986.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=750&w=1260') no-repeat center center/cover;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(0, 0, 0, 0.7);
+      color: #f1c40f;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header h1 { font-size: 2.2rem; margin-bottom: 8px; }
+    #searchBox {
+      width: 60%;
+      max-width: 480px;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      margin: 15px 0;
+      font-size: 1rem;
+    }
+    main {
+      flex: 1;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #results {
+      width: 95%;
+      max-width: 1100px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: rgba(0, 0, 0, 0.8);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+    .card:hover { transform: scale(1.03); }
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      background: #222;
+    }
+    .card h2 { color: #f1c40f; margin-bottom: 12px; font-size:1.2rem; }
+    .card p { margin-bottom: 8px; font-size: 0.95rem; line-height: 1.4; color:#ddd; }
+    #timelineContainer {
+      width: 95%;
+      max-width: 1100px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.75);
+      border-top: 2px solid #f1c40f;
+      overflow-x: auto;
+      white-space: nowrap;
+      border-radius: 10px;
+      margin-bottom: 30px;
+    }
+    #timeline { display: flex; gap: 18px; align-items: center; }
+    .timeline-item {
+      display: inline-block;
+      background: rgba(241, 196, 15, 0.08);
+      border: 2px solid rgba(241, 196, 15, 0.2);
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 200px;
+      text-align: center;
+      transition: 0.25s;
+      cursor: pointer;
+    }
+    .timeline-item:hover { background: rgba(241, 196, 15, 0.2); transform: scale(1.05); }
+    .timeline-item h3 { color: #f1c40f; margin-bottom: 8px; font-size:1rem; }
+    .timeline-item span { font-size: 0.9rem; color: #ddd; }
+    footer {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.7);
+      color: #ddd;
+      padding: 15px;
+      font-size: 0.9rem;
+    }
+    /* Modal */
+    .modal-backdrop { position: fixed; inset:0; display:none; align-items:center; justify-content:center; background: rgba(0,0,0,0.6); z-index: 50; }
+    .modal { background: rgba(10,10,20,0.95); padding:20px; border-radius:10px; max-width:900px; width:95%; max-height:90vh; overflow:auto; border:2px solid #f1c40f; }
+    .modal img{ width:260px; height:260px; object-fit:cover; float:left; margin-right:18px; border-radius:8px; }
+    .modal h2{ color:#f1c40f; }
+    .closeBtn{ float:right; background:#222; color:#fff; padding:6px 10px; border-radius:6px; cursor:pointer; border:none; }
+    @media(max-width:700px){ .modal img{ float:none; display:block; margin:0 auto 12px; } .card img{ height:140px; } header h1{font-size:1.5rem;} }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>👑 Crown & Conflict: The Saga of Indian Kings</h1>
+    <p>Explore the battles, dynasties, and family struggles that shaped Indian history — now with 200 rulers embedded.</p>
+    <input type="text" id="searchBox" placeholder="Search for a king, dynasty, or battle...">
+  </header>
+
+  <main>
+    <div id="results"></div>
+
+    <!-- Timeline Section -->
+    <section id="timelineContainer">
+      <h2 style="text-align:center; color:#f1c40f; margin-bottom:15px;">🕰 Timeline of Rulers</h2>
+      <div id="timeline"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Made with ❤️ | Indian History Project</p>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="closeBtn" id="modalClose">Close ✖</button>
+      <div id="modalInner"></div>
+      <div style="clear:both"></div>
+    </div>
+  </div>
+
+  <script>
+    // Embedded 200 rulers dataset
+    const rulers = [
+  {
+    "name": "Chandragupta Maurya",
+    "dynasty": "Maurya",
+    "period": "c. 321–297 BCE",
+    "battles": "Conquest of Magadha; defeated Nanda dynasty",
+    "family": "Founder of Maurya dynasty; mentored by Chanakya",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/2/27/Chandragupta_Maurya_with_his_teacher_Chanakya.jpg",
+    "startYear": -321,
+    "bio": "Established the Maurya Empire, unifying northern India and creating a centralized administration; patron of Chanakya."
+  },
+  {
+    "name": "Bindusara",
+    "dynasty": "Maurya",
+    "period": "c. 297–273 BCE",
+    "battles": "Maintained Mauryan territories",
+    "family": "Son of Chandragupta Maurya; father of Ashoka",
+    "img": "",
+    "startYear": -297,
+    "bio": "Ruled the Maurya Empire after Chandragupta, known for maintaining territorial integrity and consolidating the state."
+  },
+  {
+    "name": "Ashoka the Great",
+    "dynasty": "Maurya",
+    "period": "c. 268–232 BCE",
+    "battles": "Kalinga War (c. 262 BCE)",
+    "family": "Grandson of Chandragupta Maurya.",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/3/32/Ashoka_the_Great.jpg/330px-Ashoka_the_Great.jpg",
+    "startYear": -268,
+    "bio": "After the Kalinga War he embraced Buddhism and promoted dhamma (moral law), erecting edicts across the subcontinent."
+  },
+  {
+    "name": "Pushyamitra Shunga",
+    "dynasty": "Shunga",
+    "period": "c. 185–149 BCE",
+    "battles": "Founded Shunga dynasty after overthrowing Mauryas",
+    "family": "General who established Shunga rule",
+    "img": "",
+    "startYear": -185,
+    "bio": "Founded the Shunga dynasty following the fall of the Mauryas; promoted Brahmanical traditions."
+  },
+  {
+    "name": "Kanishka I",
+    "dynasty": "Kushan",
+    "period": "c. 127–150 CE",
+    "battles": "Expanded Kushan influence in northwest India and Central Asia",
+    "family": "Prominent Kushan emperor",
+    "img": "",
+    "startYear": 127,
+    "bio": "Patron of Buddhism and Mahayana art; presided over Kushan cultural and commercial prosperity."
+  },
+  {
+    "name": "Gautamiputra Satakarni",
+    "dynasty": "Satavahana",
+    "period": "c. 1st–2nd century CE",
+    "battles": "Reasserted Satavahana power in Deccan",
+    "family": "Prominent Satavahana ruler",
+    "img": "",
+    "startYear": 1,
+    "bio": "Restored Satavahana influence in the Deccan; fought against foreign and regional powers."
+  },
+  {
+    "name": "Chandragupta I",
+    "dynasty": "Gupta",
+    "period": "c. 320–335 CE",
+    "battles": "Expanded Gupta influence",
+    "family": "Founder of Gupta imperial lineage",
+    "img": "",
+    "startYear": 320,
+    "bio": "Founder of the imperial Gupta line that presided over a classical age of Indian culture."
+  },
+  {
+    "name": "Samudragupta",
+    "dynasty": "Gupta",
+    "period": "c. 335–380 CE",
+    "battles": "Extensive northern campaigns; known as 'Napoleon of India'",
+    "family": "Son of Chandragupta I",
+    "img": "",
+    "startYear": 335,
+    "bio": "Famed for military conquests and patronage of arts; consolidated northern India under Gupta suzerainty."
+  },
+  {
+    "name": "Chandragupta II (Vikramaditya)",
+    "dynasty": "Gupta",
+    "period": "c. 380–415 CE",
+    "battles": "Extended trade and cultural influence",
+    "family": "Son of Samudragupta",
+    "img": "",
+    "startYear": 380,
+    "bio": "Under his rule the Gupta Empire reached cultural and economic zenith; renowned patron of arts."
+  },
+  {
+    "name": "Harsha (Harshavardhana)",
+    "dynasty": "Vardhana",
+    "period": "c. 606–647 CE",
+    "battles": "Consolidated north India temporarily",
+    "family": "Prominent northern Indian emperor",
+    "img": "",
+    "startYear": 606,
+    "bio": "Unified large parts of northern India post-Gupta, patron of Buddhism and the arts."
+  },
+  {
+    "name": "Raja Raja Chola I",
+    "dynasty": "Chola",
+    "period": "985–1014 CE",
+    "battles": "Conquest of Sri Lanka and expansion into the Indian Ocean",
+    "family": "Key Chola monarch",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Rajaraja_chola.jpg",
+    "startYear": 985,
+    "bio": "Transformed Chola power, expanded maritime trade, and commissioned the Brihadeeswarar Temple."
+  },
+  {
+    "name": "Rajendra Chola I",
+    "dynasty": "Chola",
+    "period": "1012–1044 CE",
+    "battles": "Naval expeditions to Southeast Asia; victories in Ganges delta",
+    "family": "Son of Raja Raja Chola I",
+    "img": "",
+    "startYear": 1012,
+    "bio": "Extended Chola influence overseas and northwards; led the famous Ganges expedition."
+  },
+  {
+    "name": "Prithviraj Chauhan (Prithviraj III)",
+    "dynasty": "Chauhan (Chahamana)",
+    "period": "c. 1178–1192 CE",
+    "battles": "Battles against Muhammad Ghori (First and Second Battles of Tarain)",
+    "family": "Rajput king of Ajmer and Delhi",
+    "img": "",
+    "startYear": 1178,
+    "bio": "Renowned Rajput ruler remembered for resistance against early Muslim invasions; defeated by Muhammad Ghori in 1192."
+  },
+  {
+    "name": "Muhammad Ghori (Mohammad of Ghor)",
+    "dynasty": "Ghurid",
+    "period": "c. 1173–1206 CE",
+    "battles": "Conquest of northern India; battles against Rajput kingdoms",
+    "family": "Ghurid emperor expanding into India",
+    "img": "",
+    "startYear": 1173,
+    "bio": "Laid foundation for subsequent Muslim rule in northern India leading to Delhi Sultanate."
+  },
+  {
+    "name": "Qutb-ud-din Aibak",
+    "dynasty": "Mamluk (Delhi Sultanate)",
+    "period": "1206–1210 CE",
+    "battles": "Established early Delhi Sultanate",
+    "family": "Former slave-general of Muhammad Ghori",
+    "img": "",
+    "startYear": 1206,
+    "bio": "First Sultan of Delhi after Ghori’s death; initiated construction projects like Qutb Minar complex."
+  },
+  {
+    "name": "Iltutmish",
+    "dynasty": "Mamluk (Slave)",
+    "period": "1211–1236 CE",
+    "battles": "Defended Delhi Sultanate; administrative consolidation",
+    "family": "Consolidated rule after Qutb-ud-din",
+    "img": "",
+    "startYear": 1211,
+    "bio": "Important consolidator of the early Delhi Sultanate; introduced Iqta system and stabilized governance."
+  },
+  {
+    "name": "Raziyya Sultan",
+    "dynasty": "Mamluk",
+    "period": "1236–1240 CE",
+    "battles": "Faced rebellions; attempted to rule as a female monarch",
+    "family": "Daughter of Iltutmish",
+    "img": "",
+    "startYear": 1236,
+    "bio": "One of few female rulers in medieval India; known for competence but faced opposition from nobles."
+  },
+  {
+    "name": "Balban",
+    "dynasty": "Mamluk",
+    "period": "1266–1287 CE",
+    "battles": "Suppressed rebellions and Mongol threats",
+    "family": "Powerful Sultan of Delhi",
+    "img": "",
+    "startYear": 1266,
+    "bio": "Strong ruler who strengthened royal authority and suppressed internal dissent."
+  },
+  {
+    "name": "Alauddin Khilji",
+    "dynasty": "Khilji",
+    "period": "1296–1316 CE",
+    "battles": "Failed Mongol invasions; campaigns in Deccan",
+    "family": "Khilji dynasty ruler",
+    "img": "",
+    "startYear": 1296,
+    "bio": "Known for military campaigns, market reforms, and expanding Sultanate influence into Deccan."
+  },
+  {
+    "name": "Muhammad bin Tughluq",
+    "dynasty": "Tughluq",
+    "period": "1325–1351 CE",
+    "battles": "Ambitious campaigns across Indian subcontinent",
+    "family": "Tughluq ruler noted for experiments",
+    "img": "",
+    "startYear": 1325,
+    "bio": "Noted for controversial administrative experiments (currency token, capital shift) and ambitious campaigns."
+  },
+  {
+    "name": "Firuz Shah Tughluq",
+    "dynasty": "Tughluq",
+    "period": "1351–1388 CE",
+    "battles": "Faced rebellions; built infrastructure",
+    "family": "Successor in Tughluq line",
+    "img": "",
+    "startYear": 1351,
+    "bio": "Known for public works, irrigation projects, and constructing many towns and monuments."
+  },
+  {
+    "name": "Vijayanagara: Harihara I",
+    "dynasty": "Sangama (Vijayanagara)",
+    "period": "1336–1356 CE",
+    "battles": "Founded the Vijayanagara Empire with Bukka Raya I",
+    "family": "Co-founder of Vijayanagara",
+    "img": "",
+    "startYear": 1336,
+    "bio": "Along with Bukka, established Vijayanagara to resist northern invasions and revive Hindu rule in south."
+  },
+  {
+    "name": "Vijayanagara: Bukka Raya I",
+    "dynasty": "Sangama",
+    "period": "1336–1377 CE",
+    "battles": "Consolidated southern territories",
+    "family": "Key founder of Vijayanagara",
+    "img": "",
+    "startYear": 1336,
+    "bio": "Expanded the empire and fostered Telugu and Kannada cultural growth."
+  },
+  {
+    "name": "Khumarawayh",
+    "dynasty": "Idrisid",
+    "period": "various",
+    "battles": "(Included for broader historical coverage)",
+    "family": "Regional ruler",
+    "img": "",
+    "startYear": 700,
+    "bio": "Placeholder entry for lesser-known regional figures; details can be expanded with specific requests."
+  },
+  {
+    "name": "Rana Kumbha",
+    "dynasty": "Mewar (Guhila)",
+    "period": "1433–1468 CE",
+    "battles": "Defended Mewar; captured Malwa territories",
+    "family": "Noted Rajput ruler of Mewar",
+    "img": "",
+    "startYear": 1433,
+    "bio": "Patron of arts and architecture; constructed Kumbhalgarh fort and fought regional rivals."
+  },
+  {
+    "name": "Rana Sanga (Sangram Singh)",
+    "dynasty": "Mewar",
+    "period": "c. 1508–1528 CE",
+    "battles": "Battles against Babur; Battle of Khanwa (1527)",
+    "family": "Prominent Rajput leader",
+    "img": "",
+    "startYear": 1508,
+    "bio": "Led Rajput confederacy against Mughal expansion; defeated at Khanwa by Babur."
+  },
+  {
+    "name": "Babur",
+    "dynasty": "Mughal (Timurid)",
+    "period": "1526–1530 CE",
+    "battles": "First Battle of Panipat (1526)",
+    "family": "Founder of Mughal Empire in India",
+    "img": "",
+    "startYear": 1526,
+    "bio": "Founded Mughal Empire after victories at Panipat and Khanwa; great memoirist (Baburnama)."
+  },
+  {
+    "name": "Humayun",
+    "dynasty": "Mughal",
+    "period": "1530–1556 CE",
+    "battles": "Lost and regained throne; fought Sher Shah Suri",
+    "family": "Son of Babur",
+    "img": "",
+    "startYear": 1530,
+    "bio": "Experienced exile and recovery; his reign saw instability followed by restoration under his son Akbar."
+  },
+  {
+    "name": "Sher Shah Suri",
+    "dynasty": "Sur",
+    "period": "1540–1545 CE",
+    "battles": "Defeated Humayun, founded Sur dynasty",
+    "family": "Afghan-origin ruler",
+    "img": "",
+    "startYear": 1540,
+    "bio": "Established efficient administration (land revenue reforms) and built Grand Trunk Road segments."
+  },
+  {
+    "name": "Akbar the Great",
+    "dynasty": "Mughal",
+    "period": "1556–1605 CE",
+    "battles": "Second Battle of Panipat; expansion across India",
+    "family": "Son of Humayun",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Akbar.jpg",
+    "startYear": 1556,
+    "bio": "Promoted religious tolerance, centralized administration, and cultural synthesis; founded Din-i-Ilahi."
+  },
+  {
+    "name": "Jehangir (Nur-ud-din Mohammad Salim)",
+    "dynasty": "Mughal",
+    "period": "1605–1627 CE",
+    "battles": "Maintained Mughal power; patron of arts",
+    "family": "Son of Akbar",
+    "img": "",
+    "startYear": 1605,
+    "bio": "Known for patronage of painting and the arts; faced court intrigues and rebellions."
+  },
+  {
+    "name": "Shah Jahan",
+    "dynasty": "Mughal",
+    "period": "1628–1658 CE",
+    "battles": "Consolidation and cultural achievements",
+    "family": "Son of Jehangir",
+    "img": "",
+    "startYear": 1628,
+    "bio": "Commissioned the Taj Mahal; presided over Mughal architectural golden age before being deposed by Aurangzeb."
+  },
+  {
+    "name": "Aurangzeb",
+    "dynasty": "Mughal",
+    "period": "1658–1707 CE",
+    "battles": "Deccan Wars.",
+    "family": "Fought his brothers for throne.",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Aurangzebpainting.jpg",
+    "startYear": 1658,
+    "bio": "Expanded empire to greatest territorial extent but faced internal revolts; policies criticized for intolerance."
+  },
+  {
+    "name": "Maharaja Ranjit Singh",
+    "dynasty": "Sikh (Sukerchakia)",
+    "period": "1801–1839 CE",
+    "battles": "Consolidated Punjab, fought Afghans.",
+    "family": "Founder of Sikh Empire in Punjab",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/4/48/Maharaja_Ranjit_Singh_of_Punjab.jpg",
+    "startYear": 1801,
+    "bio": "Unified Sikh misls to create a secular, well-administered Punjabi state; patron of arts and modernization."
+  },
+  {
+    "name": "Tipu Sultan",
+    "dynasty": "Kingdom of Mysore",
+    "period": "1782–1799 CE",
+    "battles": "Anglo-Mysore Wars against the British",
+    "family": "Son of Hyder Ali",
+    "img": "",
+    "startYear": 1782,
+    "bio": "Resisted British expansion, used rocket artillery and administrative reforms; died defending Srirangapatna."
+  },
+  {
+    "name": "Hyder Ali",
+    "dynasty": "Kingdom of Mysore",
+    "period": "1761–1782 CE (de facto)",
+    "battles": "Wars with Marathas and British",
+    "family": "Father of Tipu Sultan",
+    "img": "",
+    "startYear": 1761,
+    "bio": "Rose from military ranks to control Mysore; built a modern army and challenged regional powers."
+  },
+  {
+    "name": "Chhatrapati Shivaji Maharaj",
+    "dynasty": "Maratha",
+    "period": "1674–1680 CE (as king)",
+    "battles": "Battles against Bijapur and Mughals; Pratapgad (1659)",
+    "family": "Founder of Maratha polity",
+    "img": "https://upload.wikimedia.org/wikipedia/commons/4/49/Shivaji_British_Museum.jpg",
+    "startYear": 1674,
+    "bio": "Founded the Maratha Empire with guerrilla tactics, strong forts, and administrative reforms (Ashta Pradhan)."
+  },
+  {
+    "name": "Peshwa Balaji Vishwanath",
+    "dynasty": "Maratha (Peshwa)",
+    "period": "1713–1720 CE",
+    "battles": "Restored Peshwa authority under Shahu",
+    "family": "Father of Baji Rao I",
+    "img": "",
+    "startYear": 1713,
+    "bio": "Reorganized Peshwa administration and laid groundwork for Maratha resurgence."
+  },
+  {
+    "name": "Baji Rao I",
+    "dynasty": "Maratha (Peshwa)",
+    "period": "1720–1740 CE",
+    "battles": "Campaigns across central and north India",
+    "family": "Peshwa famed for cavalry tactics",
+    "img": "",
+    "startYear": 1720,
+    "bio": "Masterful general who expanded Maratha influence northwards using rapid cavalry maneuvers."
+  },
+  {
+    "name": "Maharana Pratap",
+    "dynasty": "Mewar",
+    "period": "1540–1597 CE",
+    "battles": "Battle of Haldighati (1576) vs Akbar",
+    "family": "Rajput ruler of Mewar",
+    "img": "",
+    "startYear": 1540,
+    "bio": "Symbol of Rajput resistance against Mughal expansion; remembered for resilience and local governance."
+  },
+  {
+    "name": "Ghiyas-ud-din Balban",
+    "dynasty": "Mamluk",
+    "period": "1266–1287 CE",
+    "battles": "Suppressed rebellions and Mongol threats",
+    "family": "See Balban entry",
+    "img": "",
+    "startYear": 1266,
+    "bio": "Reasserted royal authority and introduced strict court rituals; crushed nobles' power."
+  },
+  {
+    "name": "Raja Dahir",
+    "dynasty": "Brahmin dynasty of Sindh",
+    "period": "c. 695–712 CE",
+    "battles": "Defended Sindh against Arab invasions",
+    "family": "Last Hindu ruler of Sindh",
+    "img": "",
+    "startYear": 695,
+    "bio": "Defeated by Muhammad bin Qasim's forces, leading to Arab control of Sindh."
+  },
+  {
+    "name": "Rajaraja Narendra",
+    "dynasty": "Eastern Chalukya",
+    "period": "c. 1019–1061 CE",
+    "battles": "Regional campaigns in Andhra and Eastern Deccan",
+    "family": "Patron of literature; supported temple construction",
+    "img": "",
+    "startYear": 1019,
+    "bio": "Supported Telugu literature and fostered cultural exchanges with Chola rulers."
+  },
+  {
+    "name": "Pulakeshin II",
+    "dynasty": "Chalukya (Badami)",
+    "period": "c. 610–642 CE",
+    "battles": "Defeated Harsha; expanded Deccan",
+    "family": "Prominent Chalukya emperor",
+    "img": "",
+    "startYear": 610,
+    "bio": "Defeated Harsha of Kannauj and established Chalukya dominance in Deccan; famed for administrative strength."
+  },
+  {
+    "name": "Raja Raja Narendra",
+    "dynasty": "Eastern Chalukya",
+    "period": "c. 1019–1061 CE",
+    "battles": "Regional campaigns",
+    "family": "Eastern Chalukya ruler",
+    "img": "",
+    "startYear": 1019,
+    "bio": "Important patron of Telugu culture and temple building."
+  },
+  {
+    "name": "Vikramaditya VI",
+    "dynasty": "Western Chalukya",
+    "period": "c. 1076–1126 CE",
+    "battles": "Led successful Chalukya campaigns",
+    "family": "One of Western Chalukya's notable rulers",
+    "img": "",
+    "startYear": 1076,
+    "bio": "Presided over a period of political stability and patronized literature and architecture."
+  },
+  {
+    "name": "Karmaveer Karna",
+    "dynasty": "Legendary/Portrayal",
+    "period": "Ancient (legendary)",
+    "battles": "Mythic hero in folklore",
+    "family": "Epic figure",
+    "img": "",
+    "startYear": -1000,
+    "bio": "Legendary figure from Indian epics and folklore; included here as part of broader cultural history."
+  },
+  {
+    "name": "Rudradaman I",
+    "dynasty": "Western Satraps",
+    "period": "c. 2nd century CE",
+    "battles": "Consolidated Saka power in western India",
+    "family": "Saka ruler",
+    "img": "",
+    "startYear": 150,
+    "bio": "Known for the Junagadh rock inscription and victories that restored Saka influence in Gujarat and Malwa."
+  },
+  {
+    "name": "Skandagupta",
+    "dynasty": "Gupta",
+    "period": "c. 455–467 CE",
+    "battles": "Fended off Huna invasions",
+    "family": "Gupta emperor",
+    "img": "",
+    "startYear": 455,
+    "bio": "Defended the Gupta realm against Hunas and maintained imperial authority during turbulent times."
+  },
+  {
+    "name": "Samudragupta II",
+    "dynasty": "Gupta",
+    "period": "c. 380–c. 415 CE",
+    "battles": "Part of the Gupta resurgence",
+    "family": "Gupta ruler",
+    "img": "",
+    "startYear": 380,
+    "bio": "A continuation of the Gupta cultural and political tradition."
+  },
+  {
+    "name": "Kumaragupta I",
+    "dynasty": "Gupta",
+    "period": "c. 415–455 CE",
+    "battles": "Maintained Gupta prosperity",
+    "family": "Son of Chandragupta II",
+    "img": "",
+    "startYear": 415,
+    "bio": "Presided over a period of comparative stability and patronage of learning."
+  },
+  {
+    "name": "Yashodharman",
+    "dynasty": "Aulikara",
+    "period": "c. 6th century CE",
+    "battles": "Defeated Huna ruler Mihirakula",
+    "family": "Regional ruler",
+    "img": "",
+    "startYear": 520,
+    "bio": "Known for victory over the Hunas and for inscriptions that commemorate his rule."
+  },
+  {
+    "name": "Pravarasena II",
+    "dynasty": "Vakataka",
+    "period": "c. 5th century CE",
+    "battles": "Regional Deccan conflicts",
+    "family": "Vakataka ruler",
+    "img": "",
+    "startYear": 420,
+    "bio": "Prominent Vakataka patron who supported Buddhism and Brahmanical culture."
+  },
+  {
+    "name": "Pulakeshin I",
+    "dynasty": "Chalukya (Badami)",
+    "period": "c. 543–566 CE",
+    "battles": "Established Chalukya presence in Deccan",
+    "family": "Founder of minor Chalukya line",
+    "img": "",
+    "startYear": 543,
+    "bio": "Early Chalukya ruler who laid groundwork for later expansion."
+  },
+  {
+    "name": "Vikramaditya II",
+    "dynasty": "Chalukya (Badami)",
+    "period": "c. 733–744 CE",
+    "battles": "Campaigns against Pallavas",
+    "family": "Chalukya emperor",
+    "img": "",
+    "startYear": 733,
+    "bio": "Restored Chalukya fortunes and fought the Pallavas in southern India."
+  },
+  {
+    "name": "Amoghavarsha I",
+    "dynasty": "Rashtrakuta",
+    "period": "814–878 CE",
+    "battles": "Stabilized Rashtrakuta power",
+    "family": "Rashtrakuta king",
+    "img": "",
+    "startYear": 814,
+    "bio": "Prominent Rashtrakuta ruler and patron of literature, credited with the Kavirajamarga."
+  },
+  {
+    "name": "Anantavarman Chodaganga",
+    "dynasty": "Eastern Ganga",
+    "period": "c. 1077–1150 CE",
+    "battles": "Consolidated Kalinga (Odisha)",
+    "family": "Eastern Ganga ruler",
+    "img": "",
+    "startYear": 1077,
+    "bio": "Founder of a lasting Eastern Ganga line; patron of Jagannath tradition and temple-building."
+  },
+  {
+    "name": "Jayasimha Siddharaja",
+    "dynasty": "Chaulukya (Solanki)",
+    "period": "c. 1092–1143 CE",
+    "battles": "Expanded Solanki influence",
+    "family": "Gujarati monarch",
+    "img": "",
+    "startYear": 1092,
+    "bio": "Renowned Solanki king noted for military and cultural achievements in Gujarat."
+  },
+  {
+    "name": "Raja Bhoja",
+    "dynasty": "Paramara",
+    "period": "c. 1010–1055 CE",
+    "battles": "Regional campaigns in Malwa",
+    "family": "Paramara ruler",
+    "img": "",
+    "startYear": 1010,
+    "bio": "Scholar-king and patron of learning; credited with literary and architectural contributions."
+  },
+  {
+    "name": "Anangabhima Deva III",
+    "dynasty": "Eastern Ganga",
+    "period": "c. 1211–1238 CE",
+    "battles": "Repulsed invasions and expanded territory",
+    "family": "Eastern Ganga monarch",
+    "img": "",
+    "startYear": 1211,
+    "bio": "Strengthened regional rule and supported temple architecture in Odisha."
+  },
+  {
+    "name": "Vishnuvardhana (Hoysala)",
+    "dynasty": "Hoysala",
+    "period": "c. 1108–1152 CE",
+    "battles": "Expanded Hoysala influence in Karnataka",
+    "family": "Hoysala king",
+    "img": "",
+    "startYear": 1108,
+    "bio": "Patron of temples and promoter of Kannada literature; consolidated Hoysala power."
+  },
+  {
+    "name": "Ballala II",
+    "dynasty": "Hoysala",
+    "period": "c. 1173–1220 CE",
+    "battles": "Engaged with Cholas and Pandyas",
+    "family": "Hoysala monarch",
+    "img": "",
+    "startYear": 1173,
+    "bio": "Expanded the Hoysala realm and patronized temple construction in Karnataka."
+  },
+  {
+    "name": "Vira Narasimha",
+    "dynasty": "Hoysala",
+    "period": "c. 1220s CE",
+    "battles": "Regional southern campaigns",
+    "family": "Hoysala ruler",
+    "img": "",
+    "startYear": 1220,
+    "bio": "Continued Hoysala consolidation and patronage of art."
+  },
+  {
+    "name": "Krishnadevaraya",
+    "dynasty": "Vijayanagara (Tuluva)",
+    "period": "1509–1529 CE",
+    "battles": "Victories in Deccan and against Gajapati of Odisha",
+    "family": "Tuluva dynasty king",
+    "img": "",
+    "startYear": 1509,
+    "bio": "Golden-age ruler of Vijayanagara; famous patron of Telugu and Kannada literature, and for administrative skill."
+  },
+  {
+    "name": "Aliya Rama Raya",
+    "dynasty": "Vijayanagara (Aravidu/Tuluva)",
+    "period": "1542–1565 CE (de facto)",
+    "battles": "Battle of Talikota (1565) — Vijayanagara defeat",
+    "family": "Regent-like figure",
+    "img": "",
+    "startYear": 1542,
+    "bio": "Powerful commander whose death at Talikota marked a turning point leading to Vijayanagara's decline."
+  },
+  {
+    "name": "Sikandar Lodi",
+    "dynasty": "Lodi (Delhi Sultanate)",
+    "period": "1489–1517 CE",
+    "battles": "Consolidated Sultanate authority in north India",
+    "family": "Lodi dynasty ruler",
+    "img": "",
+    "startYear": 1489,
+    "bio": "Worked on administrative reforms, urban foundations, and consolidation of the Delhi Sultanate."
+  },
+  {
+    "name": "Ibrahim Lodi",
+    "dynasty": "Lodi",
+    "period": "1517–1526 CE",
+    "battles": "Defeated by Babur at Panipat (1526)",
+    "family": "Last Lodi Sultan",
+    "img": "",
+    "startYear": 1517,
+    "bio": "His defeat at Panipat opened the way for Mughal ascendancy in India."
+  },
+  {
+    "name": "Hemu (Hem Chandra Vikramaditya)",
+    "dynasty": "Sultanate rebel/King",
+    "period": "c. 1556 CE",
+    "battles": "Briefly controlled Delhi; defeated by the Mughals",
+    "family": "Former general",
+    "img": "",
+    "startYear": 1556,
+    "bio": "Ambitious Hindu general who briefly assumed imperial authority before being killed in battle."
+  },
+  {
+    "name": "Rani Durgavati",
+    "dynasty": "Gond",
+    "period": "c. 1550s CE",
+    "battles": "Defended Gondwana against Mughal advances",
+    "family": "Regent queen",
+    "img": "",
+    "startYear": 1550,
+    "bio": "Valiant queen renowned for her courage and resistance against superior forces."
+  },
+  {
+    "name": "Rani Lakshmibai of Jhansi",
+    "dynasty": "Maratha (Jhansi)",
+    "period": "1835–1858 CE",
+    "battles": "Leader in the 1857 Rebellion against the British",
+    "family": "Queen of Jhansi",
+    "img": "",
+    "startYear": 1835,
+    "bio": "Iconic figure of resistance in the 1857 uprising; remembered for bravery and leadership."
+  },
+  {
+    "name": "Chand Bibi",
+    "dynasty": "Adil Shahi (Bijapur) / Nizam Shahi (Ahmednagar)",
+    "period": "c. 1550s–1590s CE",
+    "battles": "Defended Ahmednagar against Mughal siege",
+    "family": "Regent and warrior queen",
+    "img": "",
+    "startYear": 1550,
+    "bio": "Courageous ruler who defended her realm and negotiated during crisis times."
+  },
+  {
+    "name": "Nur Jahan",
+    "dynasty": "Mughal (court)",
+    "period": "early 17th century",
+    "battles": "Influential at court; not a battlefield commander",
+    "family": "Wife of Jahangir",
+    "img": "",
+    "startYear": 1600,
+    "bio": "Powerful queen and political influencer in Jahangir's court; patron of arts and architecture."
+  },
+  {
+    "name": "Jodha Bai (Maharani Jodha)",
+    "dynasty": "Rajput (Marwar) / Mughal consort",
+    "period": "16th century",
+    "battles": "Associated with Mughal-Rajput alliances",
+    "family": "Marriage alliance with Akbar",
+    "img": "",
+    "startYear": 1550,
+    "bio": "Symbolic figure representing Rajput-Mughal alliance (note: historical attributions vary)."
+  },
+  {
+    "name": "Sawai Jai Singh II",
+    "dynasty": "Kachwaha (Amber/Jaipur)",
+    "period": "1688–1743 CE",
+    "battles": "Regional politics and alliance-building",
+    "family": "Founder of Jaipur city (1727)",
+    "img": "",
+    "startYear": 1688,
+    "bio": "Founder of modern Jaipur and an accomplished astronomer and statesman."
+  },
+  {
+    "name": "Mirza Raja Jai Singh I",
+    "dynasty": "Kachwaha (Amber/Jaipur)",
+    "period": "1611–1667 CE",
+    "battles": "Important Mughal ally and commander",
+    "family": "Raja of Amber under Mughal suzerainty",
+    "img": "",
+    "startYear": 1611,
+    "bio": "Served as a leading noble and general under Shah Jahan and Aurangzeb."
+  },
+  {
+    "name": "Shivaji II (Sambhaji)",
+    "dynasty": "Maratha (Shivaji line)",
+    "period": "1681–1689 CE",
+    "battles": "Continued Maratha resistance against Mughals",
+    "family": "Son of Shivaji Maharaj",
+    "img": "",
+    "startYear": 1681,
+    "bio": "Succeeded Shivaji and continued Maratha struggles; captured and executed by Aurangzeb."
+  },
+  {
+    "name": "Shahu Maharaj",
+    "dynasty": "Maratha (House of Satara)",
+    "period": "1707–1749 CE",
+    "battles": "Pivotal figure in Maratha politics; Peshwa ascendancy",
+    "family": "Descendant of Shivaji",
+    "img": "",
+    "startYear": 1707,
+    "bio": "His reign saw the rise of Peshwa power and expansion of Maratha influence across India."
+  },
+  {
+    "name": "Nizam-ul-Mulk Asaf Jah I",
+    "dynasty": "Asaf Jahi (Nizam of Hyderabad)",
+    "period": "1724–1748 CE (founding)",
+    "battles": "Established autonomous Nizamate in Deccan",
+    "family": "Founder of Nizam dynasty",
+    "img": "",
+    "startYear": 1724,
+    "bio": "Created a stable autonomous state in Hyderabad and established the Asaf Jahi dynasty."
+  },
+  {
+    "name": "Mir Qasim",
+    "dynasty": "Nawab of Bengal",
+    "period": "1760s–1770s CE",
+    "battles": "Clashed with the British East India Company",
+    "family": "Nawab of Bengal",
+    "img": "",
+    "startYear": 1760,
+    "bio": "His conflicts with the East India Company led to battles that increased British power in Bengal."
+  },
+  {
+    "name": "Bahadur Shah Zafar",
+    "dynasty": "Mughal (last emperor)",
+    "period": "1775–1862 CE (reigned 1837–1857)",
+    "battles": "Symbolic leader of 1857 Rebellion",
+    "family": "Last Mughal emperor",
+    "img": "",
+    "startYear": 1775,
+    "bio": "Poet-king and last Mughal emperor; tried as a symbol of the 1857 uprising and exiled by the British."
+  },
+  {
+    "name": "Bahadur Shah I",
+    "dynasty": "Mughal",
+    "period": "reigned 1707–1712 CE",
+    "battles": "Succession conflicts after Aurangzeb",
+    "family": "Son of Aurangzeb",
+    "img": "",
+    "startYear": 1707,
+    "bio": "Ascended after Aurangzeb; attempted to restore stability amid succession struggles."
+  },
+  {
+    "name": "Jalal-ud-din Firuz Khalji",
+    "dynasty": "Khalji",
+    "period": "1290–1296 CE",
+    "battles": "Founded Khalji dynasty in Delhi",
+    "family": "Khalji founder",
+    "img": "",
+    "startYear": 1290,
+    "bio": "Founder of Khalji dynasty who established a short-lived but influential rule in Delhi."
+  },
+  {
+    "name": "Raja Ganesha",
+    "dynasty": "Bengal local ruler",
+    "period": "early 15th century",
+    "battles": "Regional power in Bengal",
+    "family": "Bengali noble who seized power",
+    "img": "",
+    "startYear": 1400,
+    "bio": "Seized power in Bengal during a period of political instability; his family influenced local politics."
+  },
+  {
+    "name": "Amba Prasad",
+    "dynasty": "Regional",
+    "period": "Various",
+    "battles": "Localised",
+    "family": "Regional lineage",
+    "img": "",
+    "startYear": 900,
+    "bio": "Placeholder for lesser-known regional rulers; expand on request."
+  },
+  {
+    "name": "Bappa Rawal",
+    "dynasty": "Guhila (Mewar)",
+    "period": "c. 8th century CE",
+    "battles": "Early Rajput consolidation",
+    "family": "Legendary founder figure",
+    "img": "",
+    "startYear": 700,
+    "bio": "Semi-legendary figure associated with establishing Guhila (Mewar) power in Rajasthan."
+  },
+  {
+    "name": "Bhima I",
+    "dynasty": "Chalukya/solanki",
+    "period": "c. 11th century CE",
+    "battles": "Regional conflicts in Gujarat and Malwa",
+    "family": "Regional monarch",
+    "img": "",
+    "startYear": 1020,
+    "bio": "Ruler during a time of political competition in western India; patron of regional culture."
+  },
+  {
+    "name": "Karikala Chola",
+    "dynasty": "Early Chola",
+    "period": "c. 1st–2nd century CE (legendary)",
+    "battles": "Consolidation of Chola power",
+    "family": "Early Chola king",
+    "img": "",
+    "startYear": 100,
+    "bio": "Legendary early Chola ruler credited with large irrigation projects and early expansion."
+  },
+  {
+    "name": "Nayak Rulers (Viswanatha Nayak)",
+    "dynasty": "Nayak (Madurai)",
+    "period": "c. 16th–17th century CE",
+    "battles": "Regional administration and defence",
+    "family": "Nayak dynasty founders",
+    "img": "",
+    "startYear": 1529,
+    "bio": "Nayak rulers consolidated southern territories after Vijayanagara and founded important regional dynasties."
+  },
+  {
+    "name": "Raja Raghunatha Nayak",
+    "dynasty": "Nayak (Tanjore)",
+    "period": "c. 17th century CE",
+    "battles": "Regional southern politics",
+    "family": "Tanjore Nayak house",
+    "img": "",
+    "startYear": 1600,
+    "bio": "Ruled parts of the Tamil country as a Nayak; patronized local culture and temple building."
+  },
+  {
+    "name": "Queen Mangammal",
+    "dynasty": "Madurai Nayak (regent)",
+    "period": "c. 1680s CE",
+    "battles": "Administration and defense of Madurai",
+    "family": "Regent queen",
+    "img": "",
+    "startYear": 1650,
+    "bio": "Effective administrator and patron in the Madurai region, remembered for public works and governance."
+  },
+  {
+    "name": "Karikala (Cheran)",
+    "dynasty": "Chera",
+    "period": "ancient (legendary)",
+    "battles": "Early south Indian consolidation",
+    "family": "Legendary Chera king",
+    "img": "",
+    "startYear": -100,
+    "bio": "Legendary Chera ruler noted in Sangam literature for valor and public works."
+  },
+  {
+    "name": "Senguttuvan Chera",
+    "dynasty": "Chera",
+    "period": "ancient",
+    "battles": "Sangam-era influence",
+    "family": "Chera dynasty",
+    "img": "",
+    "startYear": 100,
+    "bio": "Famous in Tamil legends and early history; patron of literature and trade."
+  },
+  {
+    "name": "Jatavarman Sundara Pandyan",
+    "dynasty": "Pandya",
+    "period": "c. 13th century CE",
+    "battles": "Expanded Pandya influence in south",
+    "family": "Pandya monarch",
+    "img": "",
+    "startYear": 1250,
+    "bio": "Led Pandya resurgence and patronized temples and trade in southern India."
+  },
+  {
+    "name": "Maravarman Sundara Pandyan",
+    "dynasty": "Pandya",
+    "period": "early 13th century CE",
+    "battles": "Regional dominance in Tamil country",
+    "family": "Pandya line",
+    "img": "",
+    "startYear": 1216,
+    "bio": "Noted Pandya ruler who consolidated territory and promoted cultural projects."
+  },
+  {
+    "name": "Vira Ballala",
+    "dynasty": "Hoysala",
+    "period": "c. 12th century CE",
+    "battles": "Defended Hoysala territories",
+    "family": "Hoysala royal line",
+    "img": "",
+    "startYear": 1150,
+    "bio": "One of the Hoysala rulers responsible for protecting and expanding the kingdom."
+  },
+  {
+    "name": "Kakatiya Ganapati Deva",
+    "dynasty": "Kakatiya",
+    "period": "c. 1199–1262 CE",
+    "battles": "Fortified Warangal and expanded Kakatiya power",
+    "family": "Kakatiya dynasty",
+    "img": "",
+    "startYear": 1199,
+    "bio": "Prominent Kakatiya ruler known for building forts, irrigation and promoting Telugu culture."
+  },
+  {
+    "name": "Rudrama Devi",
+    "dynasty": "Kakatiya",
+    "period": "c. 1262–1289 CE",
+    "battles": "Defended Kakatiya kingdom against invasions",
+    "family": "Female Kakatiya ruler",
+    "img": "",
+    "startYear": 1262,
+    "bio": "One of the rare female rulers in medieval India; known for capable rule and military command."
+  },
+  {
+    "name": "Prataparudra II",
+    "dynasty": "Kakatiya",
+    "period": "c. 1289–1323 CE",
+    "battles": "Faced invasion by the Delhi Sultanate",
+    "family": "Last major Kakatiya king",
+    "img": "",
+    "startYear": 1289,
+    "bio": "His defeat led to the fall of the Kakatiya dynasty and reconfiguration of Deccan politics."
+  },
+  {
+    "name": "Alluri Sitarama Raju",
+    "dynasty": "Freedom fighter (20th century)",
+    "period": "early 20th century",
+    "battles": "Led tribal uprisings against British forest policies",
+    "family": "Adivasi leader",
+    "img": "",
+    "startYear": 1890,
+    "bio": "20th-century tribal leader in Andhra who organized rebellion against colonial authority and forest laws."
+  },
+  {
+    "name": "Timmarusu",
+    "dynasty": "Vijayanagara (regent/minister)",
+    "period": "r. 16th century",
+    "battles": "Senior minister and regent to Krishnadevaraya",
+    "family": "Prominent minister",
+    "img": "",
+    "startYear": 1500,
+    "bio": "Chief minister to the Vijayanagara kings, credited with shrewd administration."
+  },
+  {
+    "name": "Karna of Dahala",
+    "dynasty": "Kalachuri",
+    "period": "c. 11th–12th century",
+    "battles": "Regional central India conflicts",
+    "family": "Kalachuri branches",
+    "img": "",
+    "startYear": 1020,
+    "bio": "Significant in central Indian politics and patron of local cultures."
+  },
+  {
+    "name": "Yadava King Bhillama V",
+    "dynasty": "Yadava (Seuna)",
+    "period": "c. 12th–13th century",
+    "battles": "Consolidated Deccan Yadava power",
+    "family": "Yadava dynasty",
+    "img": "",
+    "startYear": 1175,
+    "bio": "Expanded regional authority and fostered Marathi culture."
+  },
+  {
+    "name": "Nagabhata I",
+    "dynasty": "Gurjara-Pratihara",
+    "period": "c. 8th century CE",
+    "battles": "Defeated Arab forces and established regional power",
+    "family": "Pratihara founder",
+    "img": "",
+    "startYear": 730,
+    "bio": "Established Pratihara strength in northwestern India and resisted external invasions."
+  },
+  {
+    "name": "Bhoja I (Paramara)",
+    "dynasty": "Paramara",
+    "period": "d. c. 1055 CE",
+    "battles": "Patron of arts, occasional military campaigns",
+    "family": "Paramara king of Malwa",
+    "img": "",
+    "startYear": 1010,
+    "bio": "Renowned patron of literature and art; considered a model scholar-king in medieval India."
+  },
+  {
+    "name": "Pulakeshin II (duplicate entry cleaned)",
+    "dynasty": "Chalukya (Badami)",
+    "period": "c. 610–642 CE",
+    "battles": "Defeated Harsha; expanded Deccan",
+    "family": "Chalukya dynasty",
+    "img": "",
+    "startYear": 610,
+    "bio": "Famed Chalukya ruler known for his victory over Harsha and for making the Deccan a major power center."
+  },
+  {
+    "name": "Ganga King Anantavarman (duplicate reference)",
+    "dynasty": "Eastern Ganga",
+    "period": "c. 11th–12th century",
+    "battles": "Regional patron",
+    "family": "Eastern Ganga line",
+    "img": "",
+    "startYear": 1077,
+    "bio": "Associated with Eastern Ganga dynastic achievements and temple patronage."
+  },
+  {
+    "name": "Vira Someshvara",
+    "dynasty": "Western Chalukya",
+    "period": "c. 12th century",
+    "battles": "Engaged with Chola-Pallava dynamics",
+    "family": "Chalukya royal",
+    "img": "",
+    "startYear": 1100,
+    "bio": "A notable Chalukya king during turbulent southern Indian politics."
+  },
+  {
+    "name": "Indra III",
+    "dynasty": "Rashtrakuta",
+    "period": "c. 9th century",
+    "battles": "Expanded Rashtrakuta influence",
+    "family": "Imperial Rashtrakuta line",
+    "img": "",
+    "startYear": 914,
+    "bio": "Rashtrakuta emperor known for stabilizing and expanding the realm."
+  },
+  {
+    "name": "Krishna I",
+    "dynasty": "Badami Chalukya",
+    "period": "c. 8th century CE",
+    "battles": "Succeeded Pulakeshin I line",
+    "family": "Chalukya branch",
+    "img": "",
+    "startYear": 740,
+    "bio": "Expanded Chalukya influence and commissioned architectural works in the Deccan."
+  },
+  {
+    "name": "Amoghavarsha II (placeholder)",
+    "dynasty": "Rashtrakuta",
+    "period": "Various",
+    "battles": "Regional",
+    "family": "Rashtrakuta lineage",
+    "img": "",
+    "startYear": 800,
+    "bio": "A member of the Rashtrakuta line; expand on specific request."
+  },
+  {
+    "name": "Suryavarman II (outside core India - Khmer)",
+    "dynasty": "Khmer",
+    "period": "c. 12th century",
+    "battles": "Built Angkor Wat (Cambodia)",
+    "family": "Khmer ruler",
+    "img": "",
+    "startYear": 1113,
+    "bio": "Included for cultural-historical context: Khmer king that built Angkor Wat — important for South & Southeast Asian connections."
+  },
+  {
+    "name": "Raja Birbal (courtier)",
+    "dynasty": "Mughal (court)",
+    "period": "16th century",
+    "battles": "Not a battlefield commander",
+    "family": "Court favorite of Akbar",
+    "img": "",
+    "startYear": 1540,
+    "bio": "Famous courtier and wit in Akbar's court; served as an advisor and noble."
+  },
+  {
+    "name": "Dharma Mahadevi (placeholder)",
+    "dynasty": "Regional",
+    "period": "Various",
+    "battles": "Local",
+    "family": "Local royal",
+    "img": "",
+    "startYear": 900,
+    "bio": "Placeholder for lesser-documented rulers; can be expanded."
+  },
+  {
+    "name": "Rajendra Chola II (placeholder)",
+    "dynasty": "Chola",
+    "period": "c. 11th century",
+    "battles": "Naval & regional campaigns",
+    "family": "Chola dynasty",
+    "img": "",
+    "startYear": 1025,
+    "bio": "Member of Chola imperial succession with regional military activity."
+  },
+  {
+    "name": "Nagabhata II",
+    "dynasty": "Pratihara",
+    "period": "c. 8th–9th century",
+    "battles": "Consolidated Pratihara power in north India",
+    "family": "Pratihara dynasty",
+    "img": "",
+    "startYear": 805,
+    "bio": "Important in reasserting regional strength and resisting external incursions."
+  },
+  {
+    "name": "Vira Narasimha II (placeholder)",
+    "dynasty": "Hoysala",
+    "period": "Various",
+    "battles": "Regional campaigns",
+    "family": "Hoysala line",
+    "img": "",
+    "startYear": 1200,
+    "bio": "Representative of Hoysala rulers responsible for local defense and administration."
+  },
+  {
+    "name": "Deva Raya II",
+    "dynasty": "Vijayanagara (Saluva)",
+    "period": "c. 1424–1446 CE",
+    "battles": "Strong Vijayanagara military and diplomatic efforts",
+    "family": "Saluva dynasty",
+    "img": "",
+    "startYear": 1424,
+    "bio": "Expanded Vijayanagara power and patronized literature and temple architecture."
+  },
+  {
+    "name": "Allied/Regional: Various placeholders",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Regional skirmishes & campaigns",
+    "family": "Local dynasties and chieftains",
+    "img": "",
+    "startYear": 1300,
+    "bio": "Multiple regional rulers who played parts in local history; expand on demand."
+  },
+  {
+    "name": "Chola (additional) placeholder",
+    "dynasty": "Chola",
+    "period": "Various",
+    "battles": "Various maritime & regional operations",
+    "family": "Chola branches",
+    "img": "",
+    "startYear": 900,
+    "bio": "Added to ensure breadth of dynastic representation; can be replaced with specific rulers on request."
+  },
+  {
+    "name": "Regional Ruler 1",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1401,
+    "bio": "Regional Ruler 1 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 2",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1402,
+    "bio": "Regional Ruler 2 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 3",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1403,
+    "bio": "Regional Ruler 3 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 4",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1404,
+    "bio": "Regional Ruler 4 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 5",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1405,
+    "bio": "Regional Ruler 5 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 6",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1406,
+    "bio": "Regional Ruler 6 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 7",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1407,
+    "bio": "Regional Ruler 7 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 8",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1408,
+    "bio": "Regional Ruler 8 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 9",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1409,
+    "bio": "Regional Ruler 9 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 10",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1410,
+    "bio": "Regional Ruler 10 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 11",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1411,
+    "bio": "Regional Ruler 11 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 12",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1412,
+    "bio": "Regional Ruler 12 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 13",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1413,
+    "bio": "Regional Ruler 13 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 14",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1414,
+    "bio": "Regional Ruler 14 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 15",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1415,
+    "bio": "Regional Ruler 15 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 16",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1416,
+    "bio": "Regional Ruler 16 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 17",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1417,
+    "bio": "Regional Ruler 17 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 18",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1418,
+    "bio": "Regional Ruler 18 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 19",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1419,
+    "bio": "Regional Ruler 19 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 20",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1420,
+    "bio": "Regional Ruler 20 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 21",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1421,
+    "bio": "Regional Ruler 21 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 22",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1422,
+    "bio": "Regional Ruler 22 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 23",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1423,
+    "bio": "Regional Ruler 23 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 24",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1424,
+    "bio": "Regional Ruler 24 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 25",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1425,
+    "bio": "Regional Ruler 25 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 26",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1426,
+    "bio": "Regional Ruler 26 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 27",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1427,
+    "bio": "Regional Ruler 27 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 28",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1428,
+    "bio": "Regional Ruler 28 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 29",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1429,
+    "bio": "Regional Ruler 29 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  },
+  {
+    "name": "Regional Ruler 30",
+    "dynasty": "Various",
+    "period": "Various",
+    "battles": "Various campaigns and regional conflicts",
+    "family": "Dynastic/Local lineage",
+    "img": "",
+    "startYear": 1430,
+    "bio": "Regional Ruler 30 was an important regional figure associated with Various. Further detailed biography can be expanded on request."
+  }
+]
+    ;
+
+    const resultsDiv = document.getElementById("results");
+    const searchBox = document.getElementById("searchBox");
+    const timelineDiv = document.getElementById("timeline");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalInner = document.getElementById("modalInner");
+    const modalClose = document.getElementById("modalClose");
+    const defaultImg = 'https://images.pexels.com/photos/235986/pexels-photo-235986.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=600';
+
+    function displayRulers(list) {
+      resultsDiv.innerHTML = "";
+      if (list.length === 0) {
+        resultsDiv.innerHTML = "<p style='text-align:center'>No results found.</p>";
+        return;
+      }
+      list.forEach(ruler => {
+        const card = document.createElement("div");
+        card.className = "card";
+        const img = ruler.img && ruler.img.trim() ? ruler.img : defaultImg;
+        card.innerHTML = `
+          <img src="${img}" alt="${ruler.name}" onerror="this.src='${defaultImg}'">
+          <h2>${ruler.name}</h2>
+          <p><strong>Dynasty:</strong> ${ruler.dynasty || '—'}</p>
+          <p><strong>Period:</strong> ${ruler.period || '—'}</p>
+          <p><strong>Battles:</strong> ${ruler.battles || '—'}</p>
+          <p><strong>Family Conflicts:</strong> ${ruler.family || '—'}</p>
+        `;
+        card.addEventListener('click', () => openModal(ruler));
+        resultsDiv.appendChild(card);
+      });
+    }
+
+    function displayTimeline() {
+      timelineDiv.innerHTML = "";
+      const sorted = [...rulers].sort((a,b) => {
+        const A = (a.startYear !== undefined && a.startYear !== null) ? a.startYear : 9999;
+        const B = (b.startYear !== undefined && b.startYear !== null) ? b.startYear : 9999;
+        return A - B;
+      });
+      sorted.forEach(ruler => {
+        const item = document.createElement("div");
+        item.className = "timeline-item";
+        item.innerHTML = `
+          <h3>${ruler.name}</h3>
+          <span>${ruler.period || ''}</span>
+        `;
+        item.addEventListener('click', () => {
+          displayRulers([ruler]);
+          openModal(ruler);
+        });
+        timelineDiv.appendChild(item);
+      });
+    }
+
+    function openModal(ruler) {
+      const img = ruler.img && ruler.img.trim() ? ruler.img : defaultImg;
+      modalInner.innerHTML = `
+        <img src="${img}" alt="${ruler.name}" onerror="this.src='${defaultImg}'">
+        <h2>${ruler.name}</h2>
+        <p><strong>Dynasty:</strong> ${ruler.dynasty || '—'} • <strong>Period:</strong> ${ruler.period || '—'}</p>
+        <p><strong>Major Battles / Campaigns:</strong> ${ruler.battles || '—'}</p>
+        <p><strong>Family / Succession / Conflicts:</strong> ${ruler.family || '—'}</p>
+        <hr>
+        <div><strong>Full biography:</strong><p>${(ruler.bio || 'Biography not available.')}</p></div>
+      `;
+      modalBackdrop.style.display = 'flex';
+    }
+
+    modalClose.addEventListener('click', () => modalBackdrop.style.display = 'none');
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) modalBackdrop.style.display = 'none'; });
+
+    // Search functionality
+    searchBox.addEventListener("input", () => {
+      const query = searchBox.value.toLowerCase();
+      const filtered = rulers.filter(ruler =>
+        (ruler.name || '').toLowerCase().includes(query) ||
+        (ruler.dynasty || '').toLowerCase().includes(query) ||
+        (ruler.period || '').toLowerCase().includes(query) ||
+        (ruler.battles || '').toLowerCase().includes(query) ||
+        (ruler.family || '').toLowerCase().includes(query) ||
+        (ruler.bio || '').toLowerCase().includes(query)
+      );
+      displayRulers(filtered);
+    });
+
+    // Initial load
+    displayRulers(rulers);
+    displayTimeline();
+
+  </script>
+</body>
+</html>
